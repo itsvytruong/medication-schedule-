@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Household Health Tracker</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: transparent;
+      padding: 6px;
+      color: #2f2f2f;
+    }
+    .hub {
+      background: #ffffff;
+      border: 1px solid #e6e6e3;
+      border-radius: 12px;
+      padding: 16px 18px;
+    }
+    .hub-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid #efefef;
+      gap: 10px;
+    }
+    .hub-title {
+      font-size: 16px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .hub-sub {
+      font-size: 12px;
+      color: #8a8a85;
+    }
+
+    /* 2-Column Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      gap: 12px;
+      align-items: start;
+    }
+    @media (max-width: 680px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: #ffffff;
+      border: 1px solid #e6e6e3;
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      gap: 8px;
+    }
+    .card-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .ghost-btn {
+      border: 1px solid #e2e2df;
+      background: #fafaf9;
+      color: #57534e;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .ghost-btn:hover {
+      background: #efefed;
+      color: #2f2f2f;
+    }
+
+    /* Sections inside Daily Meds */
+    .med-group {
+      margin-bottom: 10px;
+    }
+    .med-group:last-child {
+      margin-bottom: 0;
+    }
+    .group-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      gap: 6px;
+    }
+    .time-input {
+      border: 1px solid transparent;
+      background: transparent;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #8a8a85;
+      padding: 1px 4px;
+      margin-left: -4px;
+      border-radius: 4px;
+      outline: none;
+      width: 110px;
+    }
+    .time-input:hover { background: #f5f5f4; }
+    .time-input:focus {
+      border-color: #d3d3d0;
+      background: #ffffff;
+      color: #2f2f2f;
+    }
+    .pill-vy {
+      background: #fde2f0;
+      color: #9e1f63;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .pill-justin {
+      background: #dcebff;
+      color: #1d4f91;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    /* Checklists */
+    .list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 13px;
+    }
+    .item-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex: 1;
+      min-width: 0;
+    }
+    .item-left input[type="checkbox"] {
+      width: 14px;
+      height: 14px;
+      accent-color: #d97706;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .text-edit {
+      flex: 1;
+      min-width: 0;
+      border: 1px solid transparent;
+      background: transparent;
+      font-family: inherit;
+      font-size: 13px;
+      color: #2f2f2f;
+      padding: 2px 4px;
+      margin-left: -4px;
+      border-radius: 4px;
+      outline: none;
+    }
+    .text-edit:hover { background: #f7f7f5; }
+    .text-edit:focus {
+      border-color: #d3d3d0;
+      background: #ffffff;
+    }
+    .text-edit.done {
+      text-decoration: line-through;
+      color: #9c9c97;
+    }
+    .due-edit {
+      font-family: inherit;
+      font-size: 11px;
+      color: #78716c;
+      background: #f5f5f4;
+      border: 1px solid transparent;
+      padding: 2px 6px;
+      border-radius: 6px;
+      width: 72px;
+      text-align: center;
+      outline: none;
+    }
+    .due-edit:hover { border-color: #e2e2df; }
+    .due-edit:focus {
+      background: #ffffff;
+      border-color: #c2c2bd;
+      color: #2f2f2f;
+    }
+    .del-btn {
+      border: none;
+      background: transparent;
+      color: #c2c2bd;
+      font-size: 14px;
+      line-height: 1;
+      cursor: pointer;
+      padding: 0 3px;
+      opacity: 0;
+      transition: opacity 0.15s ease, color 0.15s ease;
+    }
+    .item:hover .del-btn { opacity: 1; }
+    .del-btn:hover { color: #e05252; }
+
+    /* Inline Add Row */
+    .add-row {
+      display: flex;
+      gap: 5px;
+      margin-top: 6px;
+    }
+    .add-input {
+      flex: 1;
+      min-width: 0;
+      border: 1px dashed #d8d8d4;
+      background: #fafaf9;
+      border-radius: 6px;
+      padding: 4px 7px;
+      font-family: inherit;
+      font-size: 12px;
+      color: #2f2f2f;
+      outline: none;
+    }
+    .add-input:focus {
+      border-style: solid;
+      border-color: #b8b8b3;
+      background: #ffffff;
+    }
+    .add-btn {
+      border: 1px solid #e2e2df;
+      background: #f5f5f4;
+      color: #44403c;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 0 8px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .add-btn:hover { background: #e7e5e4; }
+
+    /* Refill Notes */
+    .divider {
+      border-top: 1px solid #efefef;
+      margin: 12px 0 10px;
+    }
+    .note-input {
+      width: 100%;
+      border: 1px solid #e6e6e3;
+      background: #fafaf9;
+      border-radius: 7px;
+      padding: 7px 9px;
+      font-family: inherit;
+      font-size: 12.5px;
+      color: #2f2f2f;
+      resize: vertical;
+      min-height: 48px;
+      outline: none;
+    }
+    .note-input:focus {
+      border-color: #c2c2bd;
+      background: #ffffff;
+    }
+    .sub-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #8a8a85;
+      margin-bottom: 5px;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <div class="hub">
+    <div class="hub-header">
+      <div class="hub-title">🩺 Household Health &amp; Care Hub</div>
+      <div class="hub-sub">Click any text to edit • Daily Meds • Monthly Preventatives</div>
+    </div>
+
+    <div class="grid">
+      <!-- Card 1: Daily Meds -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">💊 Daily Meds</div>
+          <button class="ghost-btn" id="resetDailyBtn">Reset Daily</button>
+        </div>
+
+        <div id="medGroupsContainer"></div>
+      </div>
+
+      <!-- Card 2: Dog Monthly Preventatives -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">🐾 Flea &amp; Tick (Monthly)</div>
+          <button class="ghost-btn" id="markAllDogsBtn">Mark All Given</button>
+        </div>
+
+        <div class="list" id="dogsList"></div>
+
+        <form class="add-row" id="addDogForm">
+          <input type="text" id="newDogInput" class="add-input" placeholder="+ Add pet..." autocomplete="off" />
+          <button type="submit" class="add-btn">Add</button>
+        </form>
+
+        <div class="divider"></div>
+
+        <label class="sub-label" for="refillNotes">Refill &amp; Specialty Notes</label>
+        <textarea
+          id="refillNotes"
+          class="note-input"
+          placeholder="e.g., Roxy oncology refill due next week..."
+        ></textarea>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const MEDS_KEY = "home_os_daily_meds_v2";
+    const DOGS_KEY = "home_os_dog_preventatives_v2";
+    const NOTES_KEY = "home_os_health_notes_v1";
+
+    const defaultMedGroups = [
+      {
+        id: "vy",
+        time: "Morning",
+        person: "Vy",
+        pillClass: "pill-vy",
+        items: [
+          { id: "vy1", text: "Vitamins", done: false },
+          { id: "vy2", text: "Birth Control", done: false },
+          { id: "vy3", text: "Bupropion", done: false }
+        ]
+      },
+      {
+        id: "justin3am",
+        time: "3:00 AM",
+        person: "Justin",
+        pillClass: "pill-justin",
+        items: [
+          { id: "j1", text: "Adderall", done: false },
+          { id: "j2", text: "Bupropion", done: false }
+        ]
+      },
+      {
+        id: "justin12pm",
+        time: "12:00 PM",
+        person: "Justin",
+        pillClass: "pill-justin",
+        items: [
+          { id: "j3", text: "Adderall", done: false }
+        ]
+      }
+    ];
+
+    const defaultDogs = [
+      { id: "d1", name: "Loki", due: "Due: 1st", done: false },
+      { id: "d2", name: "Layla", due: "Due: 1st", done: false },
+      { id: "d3", name: "Roxy", due: "Due: 1st", done: false },
+      { id: "d4", name: "Zeus", due: "Due: 1st", done: false }
+    ];
+
+    let medGroups = JSON.parse(localStorage.getItem(MEDS_KEY)) || defaultMedGroups;
+    let dogs = JSON.parse(localStorage.getItem(DOGS_KEY)) || defaultDogs;
+
+    function saveMeds() {
+      localStorage.setItem(MEDS_KEY, JSON.stringify(medGroups));
+    }
+    function saveDogs() {
+      localStorage.setItem(DOGS_KEY, JSON.stringify(dogs));
+    }
+
+    function renderMedGroups() {
+      const container = document.getElementById("medGroupsContainer");
+      container.innerHTML = "";
+
+      medGroups.forEach((group, gIdx) => {
+        if (gIdx === 1) {
+          const div = document.createElement("div");
+          div.className = "divider";
+          container.appendChild(div);
+        }
+
+        const wrap = document.createElement("div");
+        wrap.className = "med-group";
+
+        const top = document.createElement("div");
+        top.className = "group-top";
+        top.innerHTML = `
+          <input class="time-input" type="text" value="${group.time.replace(/"/g, "&quot;")}" aria-label="Edit time" />
+          <span class="${group.pillClass}">${group.person}</span>
+        `;
+        const timeInput = top.querySelector(".time-input");
+        timeInput.addEventListener("change", () => {
+          group.time = timeInput.value.trim() || "Time";
+          saveMeds();
+        });
+        timeInput.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") timeInput.blur();
+        });
+        wrap.appendChild(top);
+
+        const list = document.createElement("div");
+        list.className = "list";
+
+        group.items.forEach((m, mIdx) => {
+          const row = document.createElement("div");
+          row.className = "item";
+          row.innerHTML = `
+            <div class="item-left">
+              <input type="checkbox" ${m.done ? "checked" : ""} />
+              <input type="text" class="text-edit ${m.done ? "done" : ""}" value="${m.text.replace(/"/g, "&quot;")}" aria-label="Edit medication" />
+            </div>
+            <button class="del-btn" title="Remove">×</button>
+          `;
+
+          row.querySelector('input[type="checkbox"]').addEventListener("change", () => {
+            m.done = !m.done;
+            saveMeds();
+            renderMedGroups();
+          });
+
+          const textInput = row.querySelector(".text-edit");
+          textInput.addEventListener("change", () => {
+            const val = textInput.value.trim();
+            if (val) {
+              m.text = val;
+              saveMeds();
+            } else {
+              textInput.value = m.text;
+            }
+          });
+          textInput.addEventListener("keydown", (e) => {
+            if (e.key === "Enter") textInput.blur();
+          });
+
+          row.querySelector(".del-btn").addEventListener("click", () => {
+            group.items.splice(mIdx, 1);
+            saveMeds();
+            renderMedGroups();
+          });
+
+          list.appendChild(row);
+        });
+
+        wrap.appendChild(list);
+
+        const addForm = document.createElement("form");
+        addForm.className = "add-row";
+        addForm.innerHTML = `
+          <input type="text" class="add-input" placeholder="+ Add med..." autocomplete="off" />
+          <button type="submit" class="add-btn">Add</button>
+        `;
+        addForm.addEventListener("submit", (e) => {
+          e.preventDefault();
+          const input = addForm.querySelector(".add-input");
+          const val = input.value.trim();
+          if (!val) return;
+          group.items.push({ id: "m-" + Date.now(), text: val, done: false });
+          saveMeds();
+          renderMedGroups();
+        });
+        wrap.appendChild(addForm);
+
+        container.appendChild(wrap);
+      });
+    }
+
+    function renderDogs() {
+      const container = document.getElementById("dogsList");
+      container.innerHTML = "";
+
+      dogs.forEach((d, idx) => {
+        const row = document.createElement("div");
+        row.className = "item";
+        row.innerHTML = `
+          <div class="item-left">
+            <input type="checkbox" ${d.done ? "checked" : ""} />
+            <input type="text" class="text-edit ${d.done ? "done" : ""}" value="${d.name.replace(/"/g, "&quot;")}" aria-label="Edit pet name" />
+          </div>
+          <input type="text" class="due-edit" value="${d.due.replace(/"/g, "&quot;")}" aria-label="Edit due date" />
+          <button class="del-btn" title="Remove">×</button>
+        `;
+
+        row.querySelector('input[type="checkbox"]').addEventListener("change", () => {
+          d.done = !d.done;
+          saveDogs();
+          renderDogs();
+        });
+
+        const nameInput = row.querySelector(".text-edit");
+        nameInput.addEventListener("change", () => {
+          const val = nameInput.value.trim();
+          if (val) {
+            d.name = val;
+            saveDogs();
+          } else {
+            nameInput.value = d.name;
+          }
+        });
+        nameInput.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") nameInput.blur();
+        });
+
+        const dueInput = row.querySelector(".due-edit");
+        dueInput.addEventListener("change", () => {
+          d.due = dueInput.value.trim() || "Due: —";
+          saveDogs();
+        });
+        dueInput.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") dueInput.blur();
+        });
+
+        row.querySelector(".del-btn").addEventListener("click", () => {
+          dogs.splice(idx, 1);
+          saveDogs();
+          renderDogs();
+        });
+
+        container.appendChild(row);
+      });
+    }
+
+    document.getElementById("addDogForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const input = document.getElementById("newDogInput");
+      const val = input.value.trim();
+      if (!val) return;
+      dogs.push({ id: "d-" + Date.now(), name: val, due: "Due: 1st", done: false });
+      input.value = "";
+      saveDogs();
+      renderDogs();
+    });
+
+    document.getElementById("resetDailyBtn").addEventListener("click", () => {
+      medGroups.forEach((g) => g.items.forEach((m) => (m.done = false)));
+      saveMeds();
+      renderMedGroups();
+    });
+
+    document.getElementById("markAllDogsBtn").addEventListener("click", () => {
+      const allDone = dogs.every((d) => d.done);
+      dogs.forEach((d) => (d.done = !allDone));
+      saveDogs();
+      renderDogs();
+    });
+
+    const notesEl = document.getElementById("refillNotes");
+    notesEl.value = localStorage.getItem(NOTES_KEY) || "";
+    notesEl.addEventListener("input", () => {
+      localStorage.setItem(NOTES_KEY, notesEl.value);
+    });
+
+    renderMedGroups();
+    renderDogs();
+  </script>
+</body>
+</html>
